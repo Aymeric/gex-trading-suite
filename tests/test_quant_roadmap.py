@@ -6,6 +6,7 @@ Unit tests for roadmap implementations:
 4. System alert dispatching.
 """
 
+import datetime
 import os
 import tempfile
 import unittest
@@ -35,10 +36,11 @@ class TestRoadmapImplementations(unittest.TestCase):
 
     def test_derive_gex_profile_bs_gamma_fallback(self):
         # Instruments with expiration_date, but quotes have gamma=0.0 or missing gamma
+        future_exp = (datetime.date.today() + datetime.timedelta(days=30)).isoformat()
         inst_data = {
             "instruments": [
-                {"id": "p1", "strike_price": "95.00", "type": "put", "expiration_date": "2026-11-20"},
-                {"id": "c1", "strike_price": "105.00", "type": "call", "expiration_date": "2026-11-20"},
+                {"id": "p1", "strike_price": "95.00", "type": "put", "expiration_date": future_exp},
+                {"id": "c1", "strike_price": "105.00", "type": "call", "expiration_date": future_exp},
             ]
         }
         quotes_data = {
