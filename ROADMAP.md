@@ -39,7 +39,7 @@ The system's engineering lifecycle is organized into structured phases:
   - [x] Created [.github/workflows/ci.yml](.github/workflows/ci.yml) running test matrices across Python 3.10, 3.11, and 3.12.
   - [x] Integrated benchmark verification ([tests/test_performance.py](tests/test_performance.py)) and harness sync checks ([scripts/sync_harnesses.py](scripts/sync_harnesses.py)).
 
-### 1.4 Static Analysis CI Gate (ruff + mypy) ([#162](https://github.com/Aymeric/wip/issues/162))
+### 1.4 Static Analysis CI Gate (ruff + mypy) ([#162](https://github.com/Aymeric/gex-trading-suite/issues/162))
 - **Status**: ✅ **Implemented** (configured in [pyproject.toml](pyproject.toml), executed in [.github/workflows/ci.yml](.github/workflows/ci.yml), and documented in [README.md](README.md)).
 - **Need & Outcome**: `ruff` and `mypy` are configured in [pyproject.toml](pyproject.toml) but never executed in [.github/workflows/ci.yml](.github/workflows/ci.yml), so lint and type regressions in the modular `src/gex/` packages go undetected.
 - **Action Items**:
@@ -177,7 +177,7 @@ src/gex/
 
 ## 🚀 Phase 5: Advanced Strategy Engineering & Operational Automation
 
-### 5.1 Historical Options Replay & Backtesting Engine ([#193](https://github.com/Aymeric/wip/issues/193))
+### 5.1 Historical Options Replay & Backtesting Engine ([#193](https://github.com/Aymeric/gex-trading-suite/issues/193))
 - **Status**: ✅ **Implemented** (module in [src/gex/backtest/engine.py](src/gex/backtest/engine.py); domain models in [src/gex/core/models.py](src/gex/core/models.py); presentation in [src/gex/presentation/formatters.py](src/gex/presentation/formatters.py); CLI command `backtest` in [src/gex_engine.py](src/gex_engine.py); tests in [tests/test_backtest.py](tests/test_backtest.py)).
 - **Need & Outcome**: Enable systematic backtesting and offline simulation of the GEX trading rules across cached historical option chains and price series (`data/downloads/`). Validates win rate, expectancy, and parameter sensitivity (delta targets, stalling days, stop thresholds) without capital risk.
 - **Action Items**:
@@ -216,7 +216,7 @@ src/gex/
   - [x] Integrate with `dispatch_system_alert` for instant Slack, Discord, Telegram, and desktop notifications.
   - [x] Expose CLI daemon command `python3 src/gex_engine.py monitor --interval SECONDS --alert`.
 
-### 5.5 Stop-Coded Exit Attribution ([#163](https://github.com/Aymeric/wip/issues/163))
+### 5.5 Stop-Coded Exit Attribution ([#163](https://github.com/Aymeric/gex-trading-suite/issues/163))
 - **Status**: ✅ **Implemented** (codes in [src/gex/core/config.py](src/gex/core/config.py); tests in [tests/test_exit_attribution.py](tests/test_exit_attribution.py)).
 - **Need & Outcome**: The SQLite `trades.exit_reason` column ([src/gex/storage/db.py](src/gex/storage/db.py)) always records `MANUAL` because `close-position` / `close-stock` accept no reason. Coding every exit against the Stop 1–5 hierarchy lets the trade journal measure expectancy and adherence per stop.
 - **Action Items**:
@@ -224,7 +224,7 @@ src/gex/
   - [x] Persist the code to JSON closed caches and SQLite `exit_reason`; map trade-history reconciliation closes to `RECONCILED`.
   - [x] Add per-exit-reason win rate / expectancy breakdown to `journal`, and update `portfolio-risk-manager` / `agentic-trader` skills to pass the triggering stop.
 
-### 5.6 Approval Decision Ledger ([#164](https://github.com/Aymeric/wip/issues/164))
+### 5.6 Approval Decision Ledger ([#164](https://github.com/Aymeric/gex-trading-suite/issues/164))
 - **Status**: ✅ **Implemented** (SQLite ledger in [src/gex/storage/db.py](src/gex/storage/db.py); CLI commands `record-decision` and `decisions` in [src/gex_engine.py](src/gex_engine.py); tests in [tests/test_decision_ledger.py](tests/test_decision_ledger.py)).
 - **Need & Outcome**: Execution approval requests (entries and exits) are only printed to the terminal, and the `ask_question` answer is not persisted. A durable ledger provides provenance for every decision and lets the journal audit mechanical adherence vs. human overrides.
 - **Action Items**:
@@ -232,14 +232,14 @@ src/gex/
   - [x] Expose `record-decision` and `decisions --account ACCOUNT_NUMBER` CLI commands; never store credentials or full account numbers.
   - [x] Wire `gex-orchestrator` / `agentic-trader` skills to record each approval outcome, including declines and skipped/ambiguous answers.
 
-### 5.7 IV Rank / IV Percentile Entry Context ([#165](https://github.com/Aymeric/wip/issues/165))
+### 5.7 IV Rank / IV Percentile Entry Context ([#165](https://github.com/Aymeric/gex-trading-suite/issues/165))
 - **Need & Outcome**: Entry screening uses an absolute IV floor (≥ 30%) only. *Hypothesis*: buying single-leg premium when IV is high relative to the underlier's own history degrades expectancy. Relative IV context would inform contract selection and grading.
 - **Action Items**:
   - [x] Capture daily ATM IV (30-day) into `gex_snapshots` alongside GEX levels.
   - [x] Implement IV rank / percentile in `src/gex/quant/` with explicit `UNKNOWN` when history is below a minimum lookback.
   - [x] Surface IVR in `analyze` / candidate tables as informational first; promote to a gate only after backtest evidence (depends on 5.1).
 
-### 5.8 CLI Extraction into `src/gex/cli/` ([#166](https://github.com/Aymeric/wip/issues/166))
+### 5.8 CLI Extraction into `src/gex/cli/` ([#166](https://github.com/Aymeric/gex-trading-suite/issues/166))
 - **Status**: ✅ **Implemented** (domain modules in [src/gex/cli/](src/gex/cli/): `regime.py`, `portfolio.py`, `screening.py`, `journal.py`, `ops.py`, `parser.py`; re-exports in [src/gex_engine.py](src/gex_engine.py); tests in [tests/test_cli_extraction.py](tests/test_cli_extraction.py)).
 - **Need & Outcome**: [src/gex_engine.py](src/gex_engine.py) was ~7,200 lines hosting 34 subcommands while `src/gex/cli/` was empty. Extracting command handlers into domain-aligned modules reduces monolith complexity, improves maintainability, and prevents review regressions.
 - **Action Items**:
@@ -247,7 +247,7 @@ src/gex/
   - [x] Keep `python3 src/gex_engine.py <subcommand>` and existing root re-exports 100% backward compatible.
   - [x] Full test suite and harness sync pass unchanged after extraction (287 unit tests passing).
 
-### 5.9 Second-Order Dealer Exposure Modeling (Vanna & Charm Profiles) ([#194](https://github.com/Aymeric/wip/issues/194))
+### 5.9 Second-Order Dealer Exposure Modeling (Vanna & Charm Profiles) ([#194](https://github.com/Aymeric/gex-trading-suite/issues/194))
 - **Status**: ✅ **Implemented** (Greeks in [src/gex/quant/greeks.py](src/gex/quant/greeks.py); GEX profile derivation in [src/gex/quant/gex.py](src/gex/quant/gex.py); domain models in [src/gex/core/models.py](src/gex/core/models.py); presentation in [src/gex/presentation/formatters.py](src/gex/presentation/formatters.py); tests in [tests/test_vanna_charm.py](tests/test_vanna_charm.py)).
 - **Need & Outcome**: While Gamma Exposure (GEX) models price acceleration, dealer delta hedging is also heavily driven by implied volatility changes ($\text{Vanna} = \partial \Delta / \partial \sigma$) and time decay ($\text{Charm} = \partial \Delta / \partial t$). Capturing Vanna and Charm provides leading indicators for market direction ahead of volatility events (FOMC, CPI, earnings) and weekend theta decay.
 - **Action Items**:
@@ -256,7 +256,7 @@ src/gex/
   - [x] Calculate net Vanna asymmetry score and Charm tilt to detect whether dealer decay will create buying or selling pressure.
   - [x] Surface Vanna/Charm exposure metrics in Runway Maps and `analyze` CLI output.
 
-### 5.10 Alert Hysteresis & Notification Rate-Limiting Engine ([#195](https://github.com/Aymeric/wip/issues/195))
+### 5.10 Alert Hysteresis & Notification Rate-Limiting Engine ([#195](https://github.com/Aymeric/gex-trading-suite/issues/195))
 - **Status**: ✅ **Implemented** (state machine & hysteresis in [src/gex/screening/monitor.py](src/gex/screening/monitor.py); CLI options in [src/gex_engine.py](src/gex_engine.py); tests in [tests/test_alert_hysteresis.py](tests/test_alert_hysteresis.py)).
 - **Need & Outcome**: Intraday level breach monitoring (`src/gex/screening/monitor.py`) can generate duplicate alerts and exceed webhook rate limits when underlying spot prices oscillate rapidly across $nTrans$ (Stop 1) or $+GEX$ (Profit Target). A stateful alerting engine with cooldowns and hysteresis deadbands ensures reliable alerting without notification fatigue.
 - **Action Items**:
@@ -265,7 +265,7 @@ src/gex/
   - [x] Add a $\pm 0.25\%$ hysteresis deadband around key GEX boundaries before re-arming level breach triggers.
   - [x] Support consolidated end-of-day alert digests and prevent webhook HTTP 429 throttling.
 
-### 5.11 Pre-Earnings Vega Run-Up Harvester ([#197](https://github.com/Aymeric/wip/issues/197))
+### 5.11 Pre-Earnings Vega Run-Up Harvester ([#197](https://github.com/Aymeric/gex-trading-suite/issues/197))
 - **Status**: ✅ **Implemented** (Greeks in [src/gex/quant/greeks.py](src/gex/quant/greeks.py); scanner in [src/gex/screening/vega_scanner.py](src/gex/screening/vega_scanner.py); domain models in [src/gex/core/models.py](src/gex/core/models.py); presentation in [src/gex/presentation/formatters.py](src/gex/presentation/formatters.py); CLI command `pre-earnings-candidates` in [src/gex/cli/screening.py](src/gex/cli/screening.py); tests in [tests/test_pre_earnings_vega.py](tests/test_pre_earnings_vega.py)).
 - **Need & Outcome**: Rule 7 enforces a strict 14-day earnings blackout to prevent post-earnings volatility crush. However, between 25 and 15 days prior to an earnings release, implied volatility exhibits systematic expansion as options demand escalates (the "IV run-up"). An automated vega run-up scanner isolates underliers with low baseline IV rank poised for pre-earnings expansion, with an automated mandatory exit rule prior to the 14-day blackout.
 - **Action Items**:
@@ -274,7 +274,7 @@ src/gex/
   - [x] Enforce hard mandatory exit rule at 14 calendar days before earnings (strict compliance with Rule 7).
   - [x] Expose CLI command `python3 src/gex_engine.py pre-earnings-candidates`.
 
-### 5.12 Volatility Skew & Smile Surface Curve Interpolator ([#198](https://github.com/Aymeric/wip/issues/198))
+### 5.12 Volatility Skew & Smile Surface Curve Interpolator ([#198](https://github.com/Aymeric/gex-trading-suite/issues/198))
 - **Need & Outcome**: Currently, dealer gamma profiling and Black-Scholes fallback calculations assume flat implied volatility across strikes or single ATM IV proxies. In reality, equity options exhibit pronounced downside put skew. A volatility smile interpolator fits a continuous IV curve (cubic spline or SVI) across strikes for each expiration, smoothing continuous zero-crossing strikes and improving accuracy for illiquid out-of-the-money strikes.
 - **Action Items**:
   - [ ] Implement volatility smile interpolator in `src/gex/quant/volatility.py` fitting market IVs across delta/moneyness space.
@@ -286,7 +286,7 @@ src/gex/
 
 ## 🏛️ Phase 6: Capital Efficiency & Multi-Leg Spread Engineering
 
-### 6.1 Defined-Risk Vertical Spread Architecture & Payoff Engine ([#196](https://github.com/Aymeric/wip/issues/196))
+### 6.1 Defined-Risk Vertical Spread Architecture & Payoff Engine ([#196](https://github.com/Aymeric/gex-trading-suite/issues/196))
 - **Status**: ✅ **Implemented** (module in [src/gex/screening/spreads.py](src/gex/screening/spreads.py); domain model in [src/gex/core/models.py](src/gex/core/models.py); presentation in [src/gex/presentation/formatters.py](src/gex/presentation/formatters.py); CLI command `select-spreads` in [src/gex_engine.py](src/gex_engine.py); tests in [tests/test_vertical_spreads.py](tests/test_vertical_spreads.py)).
 - **Need & Outcome**: Long single-leg options experience severe theta decay and IV crush when underliers trade at elevated implied volatility (e.g., IV rank > 70%). A defined-risk debit vertical spread engine allows buying an ATM/near-OTM contract and selling an OTM strike at the $+GEX$ call wall, reducing capital outlay by 30–50% and matching profit targets directly to dealer resistance bounds.
 - **Action Items**:
@@ -295,7 +295,7 @@ src/gex/
   - [x] Integrate spread selection into candidate generation for elevated IV regimes (IV rank > 70%).
   - [x] Expose CLI command `python3 src/gex_engine.py select-spreads --symbol TICKER`.
 
-### 6.2 Synthetic Zero-Cost Collar Protection Engine ([#199](https://github.com/Aymeric/wip/issues/199))
+### 6.2 Synthetic Zero-Cost Collar Protection Engine ([#199](https://github.com/Aymeric/gex-trading-suite/issues/199))
 - **Need & Outcome**: Existing long equity or deep ITM option positions face macro regime or sector headwinds where an outright exit triggers taxable realization or misses long-term upside. A zero-cost or low-debit Collar engine models buying an OTM protective put at $nTrans$ (structural dealer secondary support) funded by selling an OTM covered call at $+GEX$ (call wall resistance), creating a defined-risk capital floor.
 - **Action Items**:
   - [ ] Implement collar payoff and pricing logic in `src/gex/screening/spreads.py` (or `src/gex/screening/collars.py`).
@@ -303,7 +303,7 @@ src/gex/
   - [ ] Calculate net debit/credit, maximum loss, maximum profit, and capital protection floor.
   - [ ] Expose CLI command `python3 src/gex_engine.py evaluate-collars --symbol TICKER`.
 
-### 6.3 Multi-Leg Spread Order Construction & Execution Routing Adapter ([#200](https://github.com/Aymeric/wip/issues/200))
+### 6.3 Multi-Leg Spread Order Construction & Execution Routing Adapter ([#200](https://github.com/Aymeric/gex-trading-suite/issues/200))
 - **Need & Outcome**: Milestones 6.1 (Vertical Spreads), 5.3 (Macro Put Debit Spreads), and 6.2 (Collars) calculate theoretical multi-leg payoffs, but executing them through `agentic-trader` requires packaging atomic multi-leg payloads for broker submission with net debit/credit limit orders, ratio validation, and fill leg tracking.
 - **Action Items**:
   - [ ] Implement multi-leg order builder in `src/gex/core/orders.py` supporting debit/credit spreads and collars.
@@ -315,7 +315,7 @@ src/gex/
 
 ## 🏛️ Phase 7: Institutional Portfolio Intelligence & Risk Stress-Testing
 
-### 7.1 Multi-Scenario Greek Portfolio Stress Testing & Shock Matrix Simulator ([#201](https://github.com/Aymeric/wip/issues/201))
+### 7.1 Multi-Scenario Greek Portfolio Stress Testing & Shock Matrix Simulator ([#201](https://github.com/Aymeric/gex-trading-suite/issues/201))
 - **Need & Outcome**: Options portfolios exhibit non-linear curvature under extreme market dislocations (Gamma acceleration, Vega expansion/crush, and rapid Theta erosion). While `hedge-plan` calculates single-point beta-delta, the trader cannot currently visualize portfolio P&L across simultaneous price shocks ($\pm 3\%, \pm 5\%, \pm 10\%$) and volatility shifts ($\pm 10\%, \pm 25\%, \pm 50\%$). A portfolio stress testing engine computes a full cross-Greek repricing matrix across active holdings, estimating Portfolio Value-at-Risk (VaR 95/99), Expected Shortfall (CVaR), and catastrophic drawdown risk.
 - **Action Items**:
   - [ ] Implement portfolio stress testing engine in `src/gex/risk/stress.py` computing a 2D P&L grid (Spot shocks $\times$ IV shocks).
@@ -323,7 +323,7 @@ src/gex/
   - [ ] Calculate Parametric and Historical Value-at-Risk (VaR 95/99) and Expected Shortfall for active accounts.
   - [ ] Expose CLI command `python3 src/gex_engine.py stress-test --account ACCOUNT_NUMBER`.
 
-### 7.2 Institutional Unusual Options Volume & Sweep Flow Detector ([#202](https://github.com/Aymeric/wip/issues/202))
+### 7.2 Institutional Unusual Options Volume & Sweep Flow Detector ([#202](https://github.com/Aymeric/gex-trading-suite/issues/202))
 - **Need & Outcome**: Candidate sourcing currently relies on Robinhood scanners (options volume/IV) and retail social sentiment (Reddit). Institutional accumulation ahead of GEX transition breakout triggers is characterized by large aggressive sweeps (transactions executed across multiple exchanges at the ask with volume $> OI$). An options flow analytics module detects Unusual Options Activity (UOA), aggressive ask-side sweep prints ($Vol/OI \ge 2.5$), and computes an institutional Flow Conviction Score to corroborate Rule 1–11 setup grades.
 - **Action Items**:
   - [ ] Implement unusual options flow detector in `src/gex/screening/flow.py` evaluating volume-to-open-interest ratios ($Vol/OI \ge 2.5$) and relative volume surges.
@@ -331,7 +331,7 @@ src/gex/
   - [ ] Calculate composite Flow Conviction Score and integrate with `ScannerCandidate` domain model.
   - [ ] Expose CLI command `python3 src/gex_engine.py sweep-scanner`.
 
-### 7.3 Calibrated Win Probability & Expected Value (EV) Scoring Engine ([#203](https://github.com/Aymeric/wip/issues/203))
+### 7.3 Calibrated Win Probability & Expected Value (EV) Scoring Engine ([#203](https://github.com/Aymeric/gex-trading-suite/issues/203))
 - **Need & Outcome**: Currently, the 11-Rule checklist assigns a discrete grade (0–11) where Grade $\ge 9$ triggers an entry. However, a Grade 10 setup with positive Vanna asymmetry and low IV rank might have a 78% empirical win rate, while a Grade 9 setup in elevated IV might only achieve 52%. An empirical probability calibration engine uses historical trade journal outcomes and backtest results to compute a continuous Win Probability $P(\text{Win})$ and Expected Value ($\text{EV} = P \times \text{Reward} - (1-P) \times \text{Risk}$) for candidate contracts, ranking trades strictly by expected return per dollar of risk.
 - **Action Items**:
   - [ ] Implement probability calibration module in `src/gex/quant/probability.py` using historical trade ledger and backtest data.
@@ -339,7 +339,7 @@ src/gex/
   - [ ] Compute trade Expected Value (EV) and EV-to-Risk ratio for candidate option contracts.
   - [ ] Expose CLI command `python3 src/gex_engine.py rank-ev`.
 
-### 7.4 Expiration Pinning & 0–3 DTE Gamma Magnet Setup Detector ([#204](https://github.com/Aymeric/wip/issues/204))
+### 7.4 Expiration Pinning & 0–3 DTE Gamma Magnet Setup Detector ([#204](https://github.com/Aymeric/gex-trading-suite/issues/204))
 - **Need & Outcome**: As options approach expiration (0–3 DTE), dealer gamma reaches its mathematical maximum near large open interest strikes. The spot price frequently gets "pinned" to the Call Wall (+GEX) or Put Wall (-GEX) due to dealer hedging flows as extrinsic value decays to zero. A specialized short-horizon Gamma Pinning detector identifies underliers within 1.5% of major gamma walls 1–3 days before expiration, enabling high-probability mean-reversion and pinning plays.
 - **Action Items**:
   - [ ] Implement gamma pinning detection engine in `src/gex/screening/pinning.py` measuring gamma concentration and proximity to major walls.
